@@ -1,0 +1,7 @@
+LightGlue (https://github.com/cvg/LightGlue), Apache License 2.0, see LICENSE.
+ALIKED (https://github.com/Shiaoming/ALIKED), Copyright (c) 2022 Zhao Xiaoming, BSD 3-Clause, see LICENSE-ALIKED-BSD-3.txt.
+
+pyTo3D changes: only lightglue.py and aliked.py are included; utils.py is reduced to the image
+helpers ALIKED needs and uses torch instead of kornia (grayscale_to_rgb is replaced by a channel repeat).
+Weights are not included. They download on first use: aliked-n16 from the ALIKED repository and the
+ALIKED LightGlue weights from the LightGlue releases.

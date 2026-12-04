@@ -1,0 +1,16 @@
+SAM 2 (Segment Anything Model 2)
+Copyright (c) Meta Platforms, Inc. and affiliates.
+
+Licensed under the Apache License, Version 2.0. A copy of the license is in LICENSE
+in this folder. Upstream: https://github.com/facebookresearch/sam2
+Commit: 2b90b9f5ceec907a1c18123530e92e794ad901a4 (2024-12-15; includes an MPS fix).
+
+This folder is a copy of the image-predictor inference code used by pyTo3D.
+The official training code, video predictor, automatic mask generator, demo,
+benchmarks and the CUDA connected-components extension are omitted.
+
+pyTo3D changes:
+- hydra is not used: configs are loaded with OmegaConf and a small instantiate helper
+- iopath is not used: a local path is opened with the built-in open()
+- connected components run with OpenCV on the CPU (no CUDA extension)
+- weights are not included; they download on first use into the pyTo3D cache

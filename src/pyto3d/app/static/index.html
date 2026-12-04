@@ -1,0 +1,62 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- Copyright (C) 2026 Larry Syu-Heng Lai -->
+<html lang="en"><head><meta charset="utf-8"><title>pyTo3D</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32.png"><link rel="stylesheet" href="/static/app.css">
+<script type="importmap">{"imports":{"three":"/static/vendor/three.module.min.js"}}</script></head>
+<body>
+<header id="top"><span class="brand" title="pyTo3D"><img src="/static/icon.png" alt="pyTo3D" width="30" height="30"></span>
+  <span class="doc" id="doc">no file open</span>
+  <span class="modes" id="modes" title="Standard leaves room for other work. Boost uses more of this computer to finish sooner.">
+    <button data-mode="standard" class="on">Standard</button><button data-mode="boost">Boost</button></span>
+  <button id="modelsBtn" class="ghost" title="Downloaded models">Models</button>
+  <button id="newBtn" class="ghost" title="Open another file">New</button>
+  <button id="quitBtn" class="ghost" title="Stop the app">Quit</button></header>
+<nav id="rail"><ol id="steps"></ol></nav>
+<main id="main">
+  <div id="home">
+    <img class="home-logo" src="/static/logo.png" alt="pyTo3D" width="200">
+    <p class="tag">Photos and videos into 3D models, on your own computer.</p>
+    <div class="cards">
+      <button class="bigcard" id="cardPhoto" data-accept="image/*,.heic,.heif">
+        <svg viewBox="0 0 64 40" aria-hidden="true"><rect x="2" y="6" width="16" height="22" rx="2"/><rect x="22" y="10" width="26" height="14" rx="2"/><circle cx="56" cy="17" r="7"/><path d="M49 17h14M56 10c-3 4-3 10 0 14M56 10c3 4 3 10 0 14"/></svg>
+        <b>Photo types</b><span>Photo · Panorama · 360 photo</span></button>
+      <button class="bigcard" id="cardVideo" data-accept="video/*,.mov,.mp4,.m4v,.insv">
+        <svg viewBox="0 0 64 40" aria-hidden="true"><rect x="2" y="8" width="26" height="20" rx="3"/><path d="M28 14l8-4v16l-8-4z"/><circle cx="52" cy="18" r="9"/><path d="M43 18h18M52 9c-4 5-4 13 0 18M52 9c4 5 4 13 0 18"/></svg>
+        <b>Video types</b><span>Phone video · 360 video</span></button>
+      <button class="bigcard" id="cardModel" title="Load a splat (.ply, .spz), point cloud, mesh (.glb .gltf .obj .ply .stl) or an earlier pyTo3D project" data-accept=".ply,.spz,.glb,.gltf,.obj,.stl">
+        <svg viewBox="0 0 64 40" aria-hidden="true"><path d="M8 18L32 8l24 10-24 10z"/><path d="M8 18v10l24 10 24-10V18"/><path d="M32 28v10"/><path d="M20 14v-6h6"/></svg>
+        <b>Model tools</b><span>Repair · convert · export</span></button>
+    </div>
+    <label class="drop" id="drop"><input type="file" id="fileIn" hidden>
+      <span class="big">Drop a photo, video or model here</span><span class="or">or <u>choose a file</u> on this computer</span></label>
+    <form class="pathopen" id="pathOpen"><input id="pathIn" placeholder="Or paste a path to a model or a pyTo3D project folder"><button type="submit">Open</button></form>
+    <input type="file" id="modelIn" hidden accept=".ply,.spz,.glb,.gltf,.obj,.stl,.json">
+  </div>
+  <div id="modelsPage" hidden></div>
+  <div id="stage" hidden><img id="pic" alt=""><video id="vid" controls muted hidden></video></div>
+  <div id="viewer" hidden><canvas id="cv"></canvas><div id="labels"></div>
+    <div id="layers"><b>Show</b><label><input type="radio" name="lay" value="mesh" checked> mesh</label><label><input type="radio" name="lay" value="points"> points</label><label id="laySplat" hidden><input type="radio" name="lay" value="splat"> splat</label><label id="layPrint" hidden><input type="radio" name="lay" value="print"> print</label><label><input type="checkbox" id="showBox" checked> size box</label></div>
+    <div id="navPanel">
+      <b>Navigate</b>
+      <div class="nav-modes"><button type="button" data-nav="orbit" class="on">Orbit</button><button type="button" data-nav="walk">Walk</button><button type="button" id="enterVR" hidden>Enter VR</button></div>
+      <button type="button" id="camStart" hidden>Start camera</button>
+      <button type="button" id="resetView">Reset view</button>
+      <label class="nav-check"><input type="checkbox" id="autoOrbit"> Auto orbit</label>
+      <div id="walkOpts" hidden>
+        <label>Speed <input id="walkSpeed" type="range" min="0.2" max="6" step="0.1" value="1.4"></label>
+        <p class="note">WASD to move, mouse to look. Esc releases the mouse.</p>
+      </div>
+    </div>
+    <div id="measureTip" hidden>Click two points on the model: the two ends of something you know the size of.</div></div>
+</main>
+<aside id="side"><div class="head"><h2 id="stepTitle">Welcome</h2><p class="lead" id="stepLead">Open a photo or a video to start.</p>
+  <button class="main" id="mainBtn" hidden></button>
+  <div class="sideprog" id="sideprog"><div class="t"><span id="spt"></span><span id="spp"></span></div><div class="b"><i></i></div></div></div>
+  <div class="body" id="stepBody"></div></aside>
+<footer id="bar"><span class="help" id="help">Drop a file, or pick Photo types, Video types or Model tools.</span><span id="progtxt"></span><span class="prog" id="prog"><i></i></span></footer>
+<footer class="app-credits" aria-label="Project credits and license"><span>Project by Larry Syu-Heng Lai, PhD.</span><span>AGPL-3.0 or later license</span></footer>
+<div id="toast"></div>
+<script type="module" src="/static/app.js"></script>
+</body></html>

@@ -1,0 +1,22 @@
+# local only, never shipped
+local_docs/
+local_examples/
+pyto3d_projects/
+notebooks/outputs/
+notebooks/my_*
+
+# Brush auto-tune cache (created when Brush runs in this folder)
+target/
+autotune/
+
+# Python and build output
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# system files
+.DS_Store

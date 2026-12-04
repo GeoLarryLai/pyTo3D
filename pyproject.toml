@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pyto3d"
+dynamic = ["version"]
+description = "Turn photos, panoramas, 360 photos and videos into 3D models on your own computer"
+readme = "README-pypi.md"
+requires-python = ">=3.10"
+license = "AGPL-3.0-or-later"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "Larry Syu-Heng Lai" }]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering :: Image Processing",
+    "Development Status :: 2 - Pre-Alpha",
+]
+dependencies = [
+    "numpy", "pillow", "opencv-python", "scipy", "psutil", "matplotlib",
+    "torch>=2.2", "torchvision", "huggingface_hub", "safetensors", "einops", "addict", "omegaconf",
+    "pymeshlab", "trimesh", "scikit-image", "pycolmap>=4.2",
+    "fastapi", "uvicorn", "python-multipart",
+]
+# HEIC photos (pi-heif or pillow-heif), faster CPU splat drawing (numba) and
+# Draco GLB compression (DracoPy) are optional one-line installs; see the README.
+
+[project.scripts]
+pyto3d = "pyto3d.cli:main"
+pyto3d-app = "pyto3d.app:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "pyto3d.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+pyto3d = ["app/static/*", "app/static/vendor/*",
+         "_vendor/da360/LICENSE", "_vendor/da360/depth_anything_v2/LICENSE-APACHE-2.0.txt",
+         "_vendor/depth_anything_3/LICENSE", "_vendor/depth_anything_3/NOTICE",
+         "_vendor/depth_anything_3/configs/*.yaml",
+         "_vendor/lightglue/LICENSE", "_vendor/lightglue/LICENSE-ALIKED-BSD-3.txt", "_vendor/lightglue/NOTICE",
+         "_vendor/sam2/LICENSE", "_vendor/sam2/NOTICE", "_vendor/sam2/configs/sam2.1/*.yaml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

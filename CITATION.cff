@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "pyTo3D"
+abstract: "Turn photos, panoramas, 360 photos and videos into 3D models and 3D-print files on your own computer."
+type: software
+authors:
+  - family-names: Lai
+    given-names: "Larry Syu-Heng"
+    orcid: "https://orcid.org/0000-0003-4589-9729"
+license: AGPL-3.0-or-later
+version: "0.1.0"
+keywords:
+  - 3D reconstruction
+  - depth estimation
+  - Gaussian splatting
+  - photogrammetry
+  - 3D printing

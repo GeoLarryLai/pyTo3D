@@ -1,0 +1,50 @@
+pyTo3D
+Copyright 2026 Larry Syu-Heng Lai
+
+This product is licensed under the GNU Affero General Public License, version 3 or
+(at your option) any later version (AGPL-3.0-or-later; see LICENSE).
+
+This product includes third-party software:
+
+- Depth Anything 3 inference code (vendored, trimmed, in src/pyto3d/_vendor/depth_anything_3/):
+  Copyright (c) 2025 ByteDance Ltd. and/or its affiliates. Apache License 2.0 - see
+  src/pyto3d/_vendor/depth_anything_3/LICENSE and NOTICE
+  (https://github.com/ByteDance-Seed/Depth-Anything-3). The original app, benchmark, CLI,
+  export helpers and Gaussian-splat modules are omitted. Two imports in api.py (export and
+  pose alignment) are loaded only when those features are used. Includes DINOv2 model code
+  (Copyright (c) Meta Platforms, Inc. and affiliates), Apache License 2.0.
+- DA360 network code (vendored, modified, in src/pyto3d/_vendor/da360/): Copyright (c) 2025
+  Insta360 Research Team. MIT License - see src/pyto3d/_vendor/da360/LICENSE
+  (https://github.com/antigravity-tech/DA360). Changes: relative imports; a hard-coded local
+  checkpoint path was removed.
+- Depth Anything V2 and DINOv2 model code inside it (src/pyto3d/_vendor/da360/depth_anything_v2/):
+  Copyright (c) Meta Platforms, Inc. and affiliates, and the Depth Anything V2 authors.
+  Apache License 2.0 - see src/pyto3d/_vendor/da360/depth_anything_v2/LICENSE-APACHE-2.0.txt
+- LightGlue matcher and ALIKED keypoint network (vendored, trimmed, in src/pyto3d/_vendor/lightglue/):
+  LightGlue Copyright (c) ETH Zurich and the LightGlue authors, Apache License 2.0 - see
+  src/pyto3d/_vendor/lightglue/LICENSE (https://github.com/cvg/LightGlue); ALIKED Copyright (c) 2022
+  Zhao Xiaoming, BSD 3-Clause License - see src/pyto3d/_vendor/lightglue/LICENSE-ALIKED-BSD-3.txt
+  (https://github.com/Shiaoming/ALIKED). Changes: kornia removed, only the parts pyTo3D uses.
+- SAM 2 / SAM 2.1 image predictor (vendored, trimmed, in src/pyto3d/_vendor/sam2/):
+  Copyright (c) Meta Platforms, Inc. and affiliates. Apache License 2.0 - see
+  src/pyto3d/_vendor/sam2/LICENSE and NOTICE (https://github.com/facebookresearch/sam2).
+  Training, the video predictor and the CUDA extension are omitted. Hydra and iopath
+  were replaced with OmegaConf and ordinary file reads so the package stays pure Python.
+- three.js 0.170.0 (vendored, unmodified except one import path, in src/pyto3d/app/static/vendor/):
+  Copyright (c) 2010-2024 three.js authors. MIT License - see src/pyto3d/app/static/vendor/LICENSE-three.txt
+
+Downloaded on first use, not included:
+
+- Depth Anything 3 weights DA3-SMALL, DA3-BASE, DA3METRIC-LARGE, DA3MONO-LARGE (Apache-2.0),
+  https://huggingface.co/depth-anything
+- DA360 Small weights (https://huggingface.co/hljiang/DA360)
+- ALIKED (aliked-n16) weights and the ALIKED LightGlue weights (downloaded from the ALIKED and LightGlue
+  repositories), Faster R-CNN MobileNetV3 weights (torchvision, trained on COCO), and SAM 2.1 tiny or
+  small weights (Apache-2.0, https://dl.fbaipublicfiles.com/segment_anything_2/092824/, also published at
+  https://huggingface.co/facebook/sam2.1-hiera-tiny)
+- Brush v0.3.0 official program (Apache-2.0), https://github.com/ArthurBrussee/brush
+
+Python dependencies (PyTorch, pycolmap, PyMeshLab, scikit-image, trimesh,
+FastAPI, ...) are installed separately and are under their own licenses.
+
+# SPDX-License-Identifier: AGPL-3.0-or-later

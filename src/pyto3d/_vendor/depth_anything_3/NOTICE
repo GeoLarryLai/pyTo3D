@@ -1,0 +1,15 @@
+Depth Anything 3
+Copyright (c) 2025 ByteDance Ltd. and/or its affiliates
+
+Licensed under the Apache License, Version 2.0. A copy of the license is in LICENSE
+in this folder. Upstream: https://github.com/ByteDance-Seed/Depth-Anything-3
+
+This folder is a copy of the inference code used by pyTo3D (the model, configs, and
+supporting utilities). The original project's app, benchmark, CLI, export helpers,
+and Gaussian-splat modules are omitted.
+
+pyTo3D changes: two imports in api.py (export and pose alignment) are loaded only
+when those features are used, so depth inference does not need moviepy, evo, or plyfile.
+
+This copy includes DINOv2 model code (Copyright (c) Meta Platforms, Inc. and affiliates),
+licensed under the Apache License, Version 2.0.
