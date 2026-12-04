@@ -103,7 +103,7 @@ pyto3d-app my_projects     # keep projects in another folder
 
 <p align="center"><em>The whole app demo (about 3 minutes): a phone video and a 360 video to Gaussian splats, a panorama and a painting photo to 3D, then cleaning and a printable mesh.</em></p>
 
-<p align="center"><video src="https://github.com/user-attachments/assets/8034ca3f-f9bb-48a6-aea8-af22efae91e0" controls muted width="100%"></video></p>
+<p align="center"><video src="https://github.com/user-attachments/assets/ce9bc3dc-0da7-4388-9ade-a5ee4ddd9554" controls muted width="100%"></video></p>
 
 Drop a file on the start page, or pick **Photo types**, **Video types** or **Open model**. The left rail shows the steps; finished steps get a check mark and you can go back to any of them.
 
