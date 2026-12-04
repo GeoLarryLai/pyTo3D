@@ -1,6 +1,6 @@
 <p align="center"><img src="image/logo.png" alt="pyTo3D" width="220"></p>
 <p align="center">
-<a href="https://doi.org/10.5281/zenodo.PENDING"><img src="https://img.shields.io/badge/DOI-pending-blue" alt="DOI"></a> <a href="https://github.com/GeoLarryLai/pyTo3D/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0--or--later-lightgrey" alt="License"></a>
+<a href="https://doi.org/10.5281/zenodo.24814937"><img src="https://img.shields.io/badge/DOI-10.5281%2Fzenodo.24814937-blue" alt="DOI"></a> <a href="https://github.com/GeoLarryLai/pyTo3D/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0--or--later-lightgrey" alt="License"></a>
 <br>
 <a href="https://pypi.org/project/pyto3d/"><img src="https://img.shields.io/badge/python-3.10%2B-lightgrey" alt="Python versions"></a> <a href="https://pypi.org/project/pyto3d/"><img src="https://img.shields.io/pypi/v/pyto3d?color=orange" alt="PyPI version"></a> <a href="https://pepy.tech/projects/pyto3d"><img src="https://img.shields.io/pepy/dt/pyto3d?label=pypi%20downloads&color=orange" alt="PyPI downloads"></a> <a href="https://anaconda.org/conda-forge/pyto3d"><img src="https://img.shields.io/conda/vn/conda-forge/pyto3d?label=conda-forge&color=green" alt="conda-forge version"></a> <a href="https://anaconda.org/conda-forge/pyto3d"><img src="https://img.shields.io/conda/dn/conda-forge/pyto3d?label=conda%20downloads&color=green" alt="conda downloads"></a>
 </p>
@@ -55,7 +55,7 @@ Model weights and the Brush program download once, on first use, into a cache fo
 
 ## Citation
 
-Lai, L.S.-H. (2026) pyTo3D. *Zenodo*, [https://doi.org/10.5281/zenodo.PENDING](https://doi.org/10.5281/zenodo.PENDING)
+Lai, L.S.-H. (2026) pyTo3D. *Zenodo*, [https://doi.org/10.5281/zenodo.24814937](https://doi.org/10.5281/zenodo.24814937)
 
 ## What it can do
 
