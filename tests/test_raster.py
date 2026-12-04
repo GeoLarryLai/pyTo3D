@@ -60,3 +60,61 @@ def test_save_video_takes_frames_as_they_come(tmp_path):
     frames = ((np.zeros((48, 84, 3), np.uint8) + np.array([i * 3, 40, 80], np.uint8)) for i in range(12))
     r = animate.save_video(frames, tmp_path, "gen", fps=8, caption="hi", n_frames=12)
     assert r["frames"] == 12 and (tmp_path / "gen.mp4").stat().st_size > 0 and (tmp_path / "gen.gif").exists()
+
+
+
+def test_torch_on_cpu_nearly_matches_the_reference():
+    torch = pytest.importorskip("torch")
+    G = random_splat(seed=3)
+    a = raster.render(G, *ARGS, device="simple")
+    b = raster._render_torch(G, *ARGS, 0.0, 240.0, None, None, "cpu")
+    assert a[2].max() > 0.5
+    assert np.mean(np.abs(a[0] - b[0])) < 1 / 255 and np.abs(a[0] - b[0]).max() < 8 / 255
+    assert np.abs(a[2] - b[2]).max() < 8 / 255
+
+
+def test_cuda_nearly_matches_the_reference():
+    torch = pytest.importorskip("torch")
+    if not torch.cuda.is_available():
+        pytest.skip("no CUDA")
+    G = random_splat(seed=4)
+    a = raster.render(G, *ARGS, device="simple")
+    b = raster.render(G, *ARGS, device="cuda")
+    assert np.mean(np.abs(a[0] - b[0])) < 1 / 255 and np.abs(a[0] - b[0]).max() < 8 / 255
+    assert np.abs(a[2] - b[2]).max() < 8 / 255
+
+
+def test_xpu_nearly_matches_the_reference():
+    torch = pytest.importorskip("torch")
+    if not (hasattr(torch, "xpu") and torch.xpu.is_available()):
+        pytest.skip("no XPU")
+    G = random_splat(seed=5)
+    a = raster.render(G, *ARGS, device="simple")
+    b = raster.render(G, *ARGS, device="xpu")
+    assert np.mean(np.abs(a[0] - b[0])) < 1 / 255 and np.abs(a[0] - b[0]).max() < 8 / 255
+    assert np.abs(a[2] - b[2]).max() < 8 / 255
+
+
+def test_PYTO3D_RENDER_accepts_all_names(monkeypatch):
+    for name in ("mps", "cuda", "xpu", "cpu", "simple"):
+        monkeypatch.setenv("PYTO3D_RENDER", name)
+        raster._DEVICE = None
+        assert raster.default_device() == name
+    monkeypatch.delenv("PYTO3D_RENDER", raising=False)
+    raster._DEVICE = None
+
+
+def test_default_device_prefers_mps_then_cuda_then_xpu_then_cpu(monkeypatch):
+    monkeypatch.delenv("PYTO3D_RENDER", raising=False)
+    cases = [
+        ({"mps", "cuda", "xpu", "cpu"}, "mps"),
+        ({"cuda", "xpu", "cpu"}, "cuda"),
+        ({"xpu", "cpu"}, "xpu"),
+        ({"cpu"}, "cpu"),
+        (set(), "simple"),
+    ]
+    for have, want in cases:
+        raster._DEVICE = None
+        monkeypatch.setattr(raster, "_available", lambda have=have: have)
+        assert raster.default_device() == want
+    raster._DEVICE = None

@@ -35,6 +35,14 @@ def _url(pid, path, root, folder=None):
         return None
 
 
+def _numba_ok():
+    try:
+        import numba  # noqa: F401
+        return True
+    except ImportError:
+        return False
+
+
 def create_app(projects_dir: str = "pyto3d_projects", allowed_hosts=LOCAL_HOSTS):
     from fastapi import FastAPI, HTTPException, UploadFile, File, Body
     from fastapi.responses import HTMLResponse, FileResponse
@@ -107,14 +115,14 @@ def create_app(projects_dir: str = "pyto3d_projects", allowed_hosts=LOCAL_HOSTS)
     def info():
         m = resources.machine()
         modes = {k: {f: v for f, v in resources.profile(k).as_dict().items() if f != "machine"} for k in ("standard", "boost")}
-        from .. import matching, video360, catalog, models, compress as cx
+        from .. import matching, video360, catalog, models, raster
         from .. import animate
         rec = {k: catalog.recommend(k, m) for k in ("photo", "panorama", "pano360", "video", "video360", "scan")}
         return dict(version=__version__, machine=m, modes=modes, kinds=inputs.KINDS, matching=matching.names(),
                     matching360=video360.names(), view_layouts=video360.layouts(), video_res=list(animate.RESOLUTIONS),
                     models=catalog.status(), cache=catalog.cache_usage(), recommend=rec,
                     offline=models.offline(), models_dir=_short(models.models_dir()),
-                    draco=cx.draco_available(), heic=inputs._heif() is not None)
+                    draco=True, heic=True, numba=_numba_ok(), render=raster.default_device())
 
     @app.post("/api/open")
     async def open_file(file: UploadFile = File(...)):

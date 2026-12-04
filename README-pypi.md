@@ -8,12 +8,14 @@ Turn a single photo, a panorama, a 360 photo, a phone video or a 360 video into 
 - A closed, hole-filled mesh for 3D printing (STL and 3MF), with an optional flat base.
 - Animations for videos: the model builds up, then the camera follows the capture path and circles the model.
 - A local browser app that walks you through each step. Nothing is uploaded.
-- Works on laptops and workstations: it checks memory, processor cores and GPU (NVIDIA CUDA or Apple silicon).
+- Works on laptops and workstations: it checks memory, processor cores and the graphics card.
 
 ```bash
 pip install pyto3d
 pyto3d-app
 ```
+
+On a computer with a graphics card, install the matching PyTorch build from https://pytorch.org.
 
 Early-stage research software: many parts are experimental, and sizes from the model are estimates.
 

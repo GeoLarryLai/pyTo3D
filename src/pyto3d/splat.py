@@ -147,7 +147,7 @@ def preview_cloud(G, max_n=500_000, min_opacity=0.1, max_size=0.03):
 
 def render(G, R, t, f, cx, cy, H, W, k=0.0, max_rad=240.0, near=None, max_px=None, device=None):
     """Draw from a COLMAP pose (world -> camera R, t). Returns (rgb 0..1, depth, alpha).
-    Uses the Apple GPU when there is one, else all CPU cores (see ``pyto3d.raster``)."""
+    Uses the graphics card when PyTorch supports it, else all CPU cores (see ``pyto3d.raster``)."""
     from .raster import render as draw
     return draw(G, R, t, f, cx, cy, H, W, k, max_rad, near, max_px, device)
 

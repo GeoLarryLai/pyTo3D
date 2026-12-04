@@ -404,7 +404,11 @@ function animationsHtml(p) {
     <button data-anim="${kind}" ${ok(kind) ? '' : 'disabled'}>${p.files[kind] ? 'Make again' : 'Make video'}</button></div>`;
   const resList = S.info?.video_res || ['360p', '480p', '720p', '1080p', '4k'];
   const resOpts = resList.map(r => `<option value="${r}" ${r === '720p' ? 'selected' : ''}>${r === '4k' ? '4K' : r}</option>`).join('');
+  const gpuDraw = ['mps', 'cuda', 'xpu'].includes(S.info?.render);
+  const numbaNote = (!gpuDraw && S.info?.numba === false)
+    ? `<p class="note">On this computer, drawing the frames for the animation videos (the build-up, fly-through and orbit videos) is faster with an extra package: pip install numba (or conda install -c conda-forge numba). On the processor it's about 5× faster for a 200,000-splat scene (0.14 s versus 0.76 s per 400×225 frame, measured on an 8-core computer) and about 15× faster for a 2.4-million-splat model (0.64 s versus 9.8 s per frame). The frames look the same, and it doesn't affect depth, camera solving, splat training or meshes.</p>` : '';
   return `<h3>Animations</h3>${has ? '' : '<p class="note warnc">The fly-through needs a splat (video with splat training on). The build-up works for every input.</p>'}
+    ${numbaNote}
     <div class="row"><label>Size</label><select id="vidRes">${resOpts}</select>
       <label>fps</label><input id="vidFps" type="number" min="8" max="30" placeholder="auto">
       <label>Frames</label><input id="vidFrames" type="number" min="30" step="10" placeholder="auto">
@@ -471,8 +475,8 @@ function stepExport(body, p) {
   const w = Math.round(['photo', 'video', 'scan'].includes(p.kind) ? realW : Math.min(realW, 150));
   body.innerHTML = `<h3>For Blender / 3D apps</h3><p class="note">${p.scale_label}.</p>
     ${Object.entries(names).map(([k, n]) => `<label class="switch" style="font-weight:400"><input type="checkbox" data-f="${k}" ${has[k] ? 'checked' : 'disabled'}> ${n}${has[k] ? '' : ' <span class="note">(not available)</span>'}</label>`).join('')}
-    <label class="switch"><input type="checkbox" id="expCompress" ${cOn && S.info?.draco !== false ? 'checked' : ''} ${S.info?.draco === false ? 'disabled' : ''}> Compress files</label>
-    <p class="note">${cOn ? (S.info?.draco ? 'Meshes are Draco-compressed GLB.' : 'Meshes stay as a plain GLB (Draco compression needs: pip install DracoPy).') : 'Plain GLB.'} Blender opens GLB, OBJ, PLY and the point cloud with no add-on. A splat PLY without the add-on opens as plain points.</p>
+    <label class="switch"><input type="checkbox" id="expCompress" ${cOn ? 'checked' : ''}> Compress files</label>
+    <p class="note">${cOn ? 'Meshes are Draco-compressed GLB.' : 'Plain GLB.'} Blender opens GLB, OBJ, PLY and the point cloud with no add-on. A splat PLY without the add-on opens as plain points.</p>
     ${done('export') ? `<p class="okc">Saved in the project's export folder.</p><button id="openDir">Open folder</button>` : ''}
     <h3>For 3D printing</h3>
     ${shapes.length ? `<div class="row"><label>Shape</label><select id="pShape">${shapes.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></div>
@@ -807,10 +811,6 @@ function drawRefs() {
 // ---------- start ----------
 (async () => {
   S.info = await api('/api/info');
-  if (S.info.heic === false) {        // HEIC needs pi-heif or pillow-heif: leave it out of the file picker and say how to add it
-    $('cardPhoto').dataset.accept = 'image/*';
-    $('cardPhoto').title = 'HEIC photos need one more package: pip install pi-heif';
-  }
   render();
 })();
 window.pyto3d = S;      // handy for checks in the browser console

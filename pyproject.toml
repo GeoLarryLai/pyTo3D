@@ -22,9 +22,9 @@ dependencies = [
     "torch>=2.2", "torchvision", "huggingface_hub", "safetensors", "einops", "addict", "omegaconf",
     "pymeshlab", "trimesh", "scikit-image", "pycolmap>=4.2",
     "fastapi", "uvicorn", "python-multipart",
+    "pillow-heif", "DracoPy",
 ]
-# HEIC photos (pi-heif or pillow-heif), faster CPU splat drawing (numba) and
-# Draco GLB compression (DracoPy) are optional one-line installs; see the README.
+# Faster CPU splat drawing (numba) is an optional one-line install; see the README.
 
 [project.scripts]
 pyto3d = "pyto3d.cli:main"

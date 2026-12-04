@@ -5,8 +5,8 @@
 Splats are written as Niantic SPZ v2 (the whole file is gzip-compressed; typically much
 smaller than a raw PLY). The layout follows the public SPZ v2 specification
 (https://github.com/nianticlabs/spz, MIT). Meshes are written as a Draco-compressed GLB
-with DracoPy (Apache-2.0), installed on its own (see the README); a plain GLB is written if it is missing.
-If a compressor is missing, a plain file is written and the return dict says so.
+with DracoPy (Apache-2.0) when compression is on; a plain GLB is written when it is off.
+If compression fails, a plain file is written and the return says so.
 """
 from __future__ import annotations
 from pathlib import Path
@@ -19,34 +19,25 @@ SPZ_VERSION = 2             # gzip, 3-byte "first three" quaternions (widely rea
 FRAC_BITS = 12
 COLOR_SCALE = 0.15          # official SPZ color packing
 
-def draco_available():
-    try:
-        import DracoPy  # noqa: F401
-        return True
-    except ImportError:
-        return False
-
-
 def write_glb(tm, path, compress=True):
-    """Write a mesh as GLB. ``compress=True`` uses Draco when DracoPy is installed.
+    """Write a mesh as GLB. ``compress=True`` (default) writes a Draco-compressed GLB.
 
-    Returns ``(path, used_draco)``.
+    Returns ``(path, used_draco)``. If compression fails, a plain GLB is written.
     """
     import trimesh
+    import DracoPy  # noqa: F401
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    used = False
-    if compress and draco_available():
+    if compress:
         try:
             scene = tm.scene() if hasattr(tm, "scene") else trimesh.Scene(tm)
             data = trimesh.exchange.gltf.export_glb(scene, extension_draco=True)
             path.write_bytes(data)
-            used = True
+            return str(path), True
         except Exception:
-            used = False
-    if not used:
-        tm.export(path)
-    return str(path), used
+            pass
+    tm.export(path)
+    return str(path), False
 
 
 def write_spz(ply_or_path, path, scale=1.0):

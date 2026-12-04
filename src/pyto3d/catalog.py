@@ -13,7 +13,7 @@ ITEMS = [
          license="Apache-2.0", recommend="8 GB of memory, any computer", group="depth",
          kind="hf", repo="depth-anything/DA3-SMALL"),
     dict(id="da3-base", name="Depth Anything 3 Base", mb=542, purpose="Sharper depth for photos and panoramas when there is enough memory.",
-         license="Apache-2.0", recommend="16 GB or more, or an Apple GPU / NVIDIA GPU", group="depth",
+         license="Apache-2.0", recommend="16 GB or more, or a graphics card", group="depth",
          kind="hf", repo="depth-anything/DA3-BASE"),
     dict(id="da3-metric-large", name="Depth Anything 3 Metric-Large", mb=1337, purpose="Metric depth used to estimate real size from photos or video frames.",
          license="Apache-2.0", recommend="16 GB or more; first size estimate", group="depth",

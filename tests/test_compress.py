@@ -41,10 +41,12 @@ def test_is_splat_ply(tmp_path):
     assert not compress.is_splat_ply(tmp_path / "empty.ply")
 
 
-def test_write_glb_falls_back_without_draco(tmp_path):
+def test_write_glb_uses_draco_when_compress_is_on(tmp_path):
     import trimesh
     tm = trimesh.creation.box(extents=[1, 1, 1])
     path, used = compress.write_glb(tm, tmp_path / "m.glb", compress=True)
     assert (tmp_path / "m.glb").stat().st_size > 0
-    # used is True only when DracoPy is installed and export succeeded
-    assert used is compress.draco_available() or used is False
+    assert used is True
+    _, plain = compress.write_glb(tm, tmp_path / "plain.glb", compress=False)
+    assert plain is False
+    assert (tmp_path / "plain.glb").stat().st_size > 0

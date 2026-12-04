@@ -26,27 +26,15 @@ cd pyTo3D
 pip install -e .
 ```
 
-Requires Python 3.10 or newer. A few features need one more package, installed on its own.
+Requires Python 3.10 or newer. iPhone HEIC photos (and their depth maps) and Draco-compressed GLB mesh exports are included.
 
-iPhone HEIC photos (and their depth maps):
+pyTo3D uses the computer's graphics card for the AI depth models, people masks, feature matching and animation frame drawing when the installed PyTorch supports that card. Pick the matching PyTorch build at https://pytorch.org. Brush training already runs on most graphics cards. Frame drawing on non-Mac graphics cards hasn't been timed on real hardware yet.
 
-```bash
-pip install pi-heif
-conda install -c conda-forge pillow-heif "libheif=*=lgpl*"
-```
-
-Faster splat drawing on a processor (computers with Apple silicon already use the GPU):
+On computers where pyTo3D can't use the graphics card, `pip install numba` (or `conda install -c conda-forge numba`) speeds up drawing the frames for the animation videos (the build-up, fly-through and orbit videos). On the processor it's about 5× faster for a 200,000-splat scene (0.14 s versus 0.76 s per 400×225 frame, measured on an 8-core computer) and about 15× faster for a 2.4-million-splat model (0.64 s versus 9.8 s per frame). The frames look the same, and it doesn't affect depth, camera solving, splat training or meshes.
 
 ```bash
 pip install numba
 conda install -c conda-forge numba
-```
-
-Smaller GLB mesh exports:
-
-```bash
-pip install DracoPy
-conda install -c conda-forge dracopy
 ```
 
 To run the tests from a clone: `pip install pytest` and then `pytest`.
@@ -74,7 +62,7 @@ Lai, L.S.-H. (2026) pyTo3D. *Zenodo*, [https://doi.org/10.5281/zenodo.24814937](
 - **Model tools.** Fill holes, remove floaters and loose pieces, simplify, turn a splat or point cloud into a mesh.
 - **Exports for Blender and other 3D apps.** Mesh (GLB, OBJ, PLY), point cloud (PLY) and Gaussian splat (PLY, and SPZ for web viewers), in meters.
 - **3D printing.** A closed, hole-filled solid with an optional flat base, in millimeters (STL and 3MF), plus the same solid as OBJ and GLB for Blender. Photos can print as a relief plaque, 360 photos as a tiny-planet plaque.
-- **Runs on ordinary computers.** It checks memory, processor cores and GPU (NVIDIA CUDA or Apple silicon) and picks working sizes to match. *Standard* leaves room for other work; *Boost* uses most of the computer. It stops with a clear message instead of freezing the computer.
+- **Runs on ordinary computers.** It checks memory, processor cores and the graphics card and picks working sizes to match. *Standard* leaves room for other work; *Boost* uses most of the computer. It stops with a clear message instead of freezing the computer.
 
 Limitations: one photo cannot show what is behind the subject, so the back of a photo model is guessed. Splat training needs a GPU to finish in reasonable time (about 70 minutes for the defaults on a fast laptop GPU; many hours on a processor alone). Shiny, moving or textureless surfaces and empty sky reconstruct poorly. Colors are not kept in the printable mesh.
 

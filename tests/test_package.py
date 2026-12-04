@@ -54,7 +54,16 @@ def test_sam2_is_vendored_with_its_license_and_commit():
     # no pip extras at all; SAM 2.1 is vendored, not a dependency
     text = (ROOT / "pyproject.toml").read_text()
     assert "[project.optional-dependencies]" not in text and '"sam2' not in text
-    # optional one-line installs, not main dependencies
     deps = text.split("dependencies = [", 1)[1].split("]", 1)[0].lower()
-    for name in ("numba", "dracopy", "pillow-heif", "pi-heif", "pytest"):
+    assert "pillow-heif" in deps and "dracopy" in deps
+    for name in ("numba", "pi-heif", "pytest"):
         assert name not in deps
+
+
+def test_pi_heif_is_gone_from_shipped_files():
+    hits = []
+    for p in shipped():
+        text = p.read_text(errors="ignore")
+        if "pi-heif" in text.lower() or "pi_heif" in text:
+            hits.append(p.name)
+    assert hits == []

@@ -24,8 +24,22 @@ def machine() -> dict:
         if torch.cuda.is_available():
             p = torch.cuda.get_device_properties(0)
             info.update(device="cuda", gpu=p.name, gpu_gb=round(p.total_memory / GB, 1))
+        elif hasattr(torch, "xpu") and torch.xpu.is_available():
+            name, gpu_gb = "XPU", None
+            try:
+                p = torch.xpu.get_device_properties(0)
+                name = getattr(p, "name", None) or name
+                mem = getattr(p, "total_memory", None)
+                if mem:
+                    gpu_gb = round(mem / GB, 1)
+            except Exception:
+                pass
+            extra = dict(gpu=name)
+            if gpu_gb is not None:
+                extra["gpu_gb"] = gpu_gb
+            info.update(device="xpu", **extra)
         elif getattr(torch.backends, "mps", None) and torch.backends.mps.is_available():
-            info.update(device="mps", gpu="Apple GPU (shares system memory)")
+            info.update(device="mps", gpu="GPU (shares system memory)")
     except ImportError:
         pass
     return info
@@ -83,7 +97,7 @@ def profile(mode: str = "standard", device: str | None = None) -> Profile:
     view = 1600 if budget >= 6 else (1280 if budget >= 3 else 960)
     frames = int(min(300, max(30, budget * (25 if boost else 15))))
     return Profile(mode, dev, threads, round(budget, 1), round(floor, 1), _m14(work), _m14(tile), int(p360 // 14 * 14),
-                   view, frames, 8192 if budget >= 3 else 4096, dev in ("cuda", "mps"), m)
+                   view, frames, 8192 if budget >= 3 else 4096, dev in ("cuda", "xpu", "mps"), m)
 
 
 def apply(p: Profile) -> None:
@@ -108,6 +122,11 @@ def free_memory() -> None:
         import torch
         if torch.cuda.is_available():
             torch.cuda.empty_cache()
+        if hasattr(torch, "xpu") and torch.xpu.is_available():
+            try:
+                torch.xpu.empty_cache()
+            except Exception:
+                pass
         if getattr(torch.backends, "mps", None) and torch.backends.mps.is_available():
             torch.mps.empty_cache()
     except ImportError:

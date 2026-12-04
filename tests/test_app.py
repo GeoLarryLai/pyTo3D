@@ -81,6 +81,19 @@ def test_app_js_has_navigate_compress_and_keeps_video_size_controls(client):
     assert "Capture tips" in js
 
 
+def test_heic_and_draco_options_are_enabled(client):
+    j = client.get("/api/info").json()
+    assert j["heic"] is True and j["draco"] is True
+    js = client.get("/static/app.js").text
+    html = client.get("/").text
+    assert 'data-accept="image/*,.heic,.heif"' in html
+    assert "pip install pi-heif" not in js
+    assert "pip install DracoPy" not in js
+    assert "Meshes are Draco-compressed GLB." in js
+    assert "S.info?.draco === false" not in js
+    assert "S.info.heic === false" not in js
+
+
 def test_open_model_route_loads_a_glb(client, tmp_path):
     import trimesh
     src = tmp_path / "box.glb"

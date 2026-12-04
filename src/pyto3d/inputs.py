@@ -8,8 +8,10 @@ import re, shutil, subprocess
 
 import numpy as np
 from PIL import Image, ImageOps
+import pillow_heif
 
 Image.MAX_IMAGE_PIXELS = 400_000_000          # large panoramas are normal here
+pillow_heif.register_heif_opener()
 
 PHOTO_EXT = {".jpg", ".jpeg", ".png", ".tif", ".tiff", ".webp", ".bmp", ".heic", ".heif"}
 VIDEO_EXT = {".mp4", ".mov", ".m4v", ".avi", ".mkv", ".webm", ".insv"}
@@ -23,18 +25,6 @@ KINDS = {
     "video360": ("360 video", "a full 3D scene from a 360 camera walk"),
     "scan": ("3D scan", "a LiDAR scan or 3D model from a phone app"),
 }
-
-
-def _heif():
-    """pi-heif first, then pillow-heif; both expose the same depth_images API."""
-    for name in ("pi_heif", "pillow_heif"):
-        try:
-            mod = __import__(name)
-            mod.register_heif_opener()
-            return mod
-        except ImportError:
-            continue
-    return None
 
 
 def _xmp_projection(path: Path) -> str | None:
@@ -87,8 +77,6 @@ def detect(path) -> dict:
             return dict(kind="video360", sentence=f"Looks like a 360 video ({why}, {v['seconds']:.0f} s). Not right? Pick another.", facts=v)
         return dict(kind="video", sentence=f"Looks like a phone video ({v['seconds']:.0f} s, {v['width']}x{v['height']}). Not right? Pick another.", facts=v)
     if ext in PHOTO_EXT:
-        if ext in (".heic", ".heif"):
-            _heif()
         with Image.open(path) as im:
             w, h = ImageOps.exif_transpose(im).size
         proj = _xmp_projection(path)
@@ -111,8 +99,6 @@ def load_photo(path, long_side=None):
     """Open a photo upright. Returns (RGB PIL image, info) where info has the focal length in
     pixels of the returned image and where it came from (EXIF or assumed)."""
     path = Path(path)
-    if path.suffix.lower() in (".heic", ".heif") and _heif() is None:
-        raise ImportError("HEIC photos need one more package: pip install pi-heif")
     raw = Image.open(path)
     im = ImageOps.exif_transpose(raw).convert("RGB")
     exif = raw.getexif().get_ifd(0x8769)
@@ -134,10 +120,7 @@ def phone_depth(path):
     path = Path(path)
     if path.suffix.lower() not in (".heic", ".heif"):
         return None
-    ph = _heif()
-    if ph is None:
-        return None
-    hf = ph.open_heif(str(path))
+    hf = pillow_heif.open_heif(str(path))
     imgs = hf.info.get("depth_images") or []
     if not imgs:
         return None

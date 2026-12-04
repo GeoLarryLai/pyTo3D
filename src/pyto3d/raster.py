@@ -2,15 +2,16 @@
 # Copyright (C) 2026 Larry Syu-Heng Lai
 """Drawing a Gaussian splat from one camera, as fast as the computer allows.
 
-Three ways, same picture:
+Four ways, same picture:
 
 * ``mps``: the Apple GPU (PyTorch MPS plus one small Metal kernel). Tiles of 16 x 16 pixels, one GPU thread per pixel.
-* ``cpu``: all CPU cores (Numba). The picture is cut into bands of rows and each core blends its own bands.
-* ``simple``: the original one-core loop (used when Numba is missing, and as the reference in the tests).
+* ``cuda`` / ``xpu``: a plain PyTorch path on the graphics card (or on CPU tensors in the tests). Tiles of 16 x 16 pixels.
+* ``cpu``: all CPU cores (Numba, optional). The picture is cut into bands of rows and each core blends its own bands.
+* ``simple``: the original one-core loop (the reference in the tests, and the fallback when Numba is missing).
 
 Colour uses the splat's spherical harmonics up to degree 3 (all that Brush stores). Every pixel blends its
-splats front to back in the same order with the same cut-offs, so the three agree:
-``cpu`` matches ``simple`` to within rounding, ``mps`` to within GPU float rounding.
+splats front to back in the same order with the same cut-offs, so the paths agree:
+``cpu`` matches ``simple`` to within rounding, ``mps`` and the PyTorch path to within GPU float rounding.
 """
 from __future__ import annotations
 import os, sys, weakref
@@ -22,27 +23,38 @@ TILE = 16           # GPU: tile size in pixels
 _DEVICE = None
 
 
+def _available():
+    """Which named renderers can actually run: ``mps``, ``cuda``, ``xpu``, and ``cpu`` (Numba)."""
+    have = set()
+    try:
+        import numba  # noqa: F401
+        have.add("cpu")
+    except ImportError:
+        pass
+    try:
+        import torch
+        if torch.cuda.is_available():
+            have.add("cuda")
+        if hasattr(torch, "xpu") and torch.xpu.is_available():
+            have.add("xpu")
+        if (sys.platform == "darwin" and getattr(torch.backends, "mps", None)
+                and torch.backends.mps.is_available() and hasattr(torch.mps, "compile_shader")):
+            have.add("mps")
+    except Exception:
+        pass
+    return have
+
+
 def default_device():
-    """'mps' on a Mac with a usable GPU, else 'cpu' with Numba, else 'simple'. Set PYTO3D_RENDER to force one."""
+    """'mps', then 'cuda' or 'xpu', then 'cpu' with Numba, else 'simple'. Set PYTO3D_RENDER to force one."""
     global _DEVICE
     if _DEVICE is None:
         want = os.environ.get("PYTO3D_RENDER", "").lower()
-        if want in ("mps", "cpu", "simple"):
+        if want in ("mps", "cuda", "xpu", "cpu", "simple"):
             _DEVICE = want
         else:
-            _DEVICE = "simple"
-            try:
-                import numba  # noqa: F401
-                _DEVICE = "cpu"
-            except ImportError:
-                pass
-            if sys.platform == "darwin":
-                try:
-                    import torch
-                    if torch.backends.mps.is_available() and hasattr(torch.mps, "compile_shader"):
-                        _DEVICE = "mps"
-                except Exception:
-                    pass
+            have = _available()
+            _DEVICE = next((d for d in ("mps", "cuda", "xpu", "cpu") if d in have), "simple")
     return _DEVICE
 
 
@@ -61,6 +73,12 @@ def render(G, R, t, f, cx, cy, H, W, k=0.0, max_rad=240.0, near=None, max_px=Non
             return _render_mps(G, R, t, f, cx, cy, H, W, k, max_rad, near, max_px)
         except Exception as e:                      # no usable GPU after all: use the CPU from now on
             global _DEVICE
+            print(f"GPU drawing failed ({type(e).__name__}: {e}); using the CPU", file=sys.stderr)
+            _DEVICE = dev = "cpu"
+    if dev in ("cuda", "xpu"):
+        try:
+            return _render_torch(G, R, t, f, cx, cy, H, W, k, max_rad, near, max_px, dev)
+        except Exception as e:
             print(f"GPU drawing failed ({type(e).__name__}: {e}); using the CPU", file=sys.stderr)
             _DEVICE = dev = "cpu"
     if dev == "cpu":
@@ -515,5 +533,180 @@ def _render_mps(G, R, t, f, cx, cy, H, W, k, max_rad, near, max_px):
         acc = acc.view(H, W).cpu().numpy()
     if torch.mps.driver_allocated_memory() - torch.mps.current_allocated_memory() > 2e9:
         torch.mps.empty_cache()                                  # give back per-frame scratch so long runs stay small
+    depth = np.where(acc > 1e-3, dep / np.maximum(acc, 1e-6), 0)
+    return np.clip(img, 0, 1), depth.astype(np.float32), acc
+
+
+
+# ---------- plain PyTorch (cuda, xpu, or CPU tensors) ----------
+def _splat_tensors(G, dev):
+    """The splat's arrays on ``dev``, kept for the few models in use (keyed by the position array and device)."""
+    import torch
+    key = (id(G["xyz"]), str(dev))
+    hit = _GPU.get(key)
+    if hit is not None and hit[0]() is G["xyz"]:
+        return hit[1]
+    reserved = {"lib"}
+    while len([k for k in _GPU if k not in reserved]) >= 4:
+        _GPU.pop(next(k for k in list(_GPU) if k not in reserved))
+    cov = G["cov"]
+    T = dict(xyz=torch.from_numpy(np.ascontiguousarray(G["xyz"], np.float32)).to(dev),
+             cov=torch.from_numpy(np.stack([cov[:, 0, 0], cov[:, 0, 1], cov[:, 0, 2], cov[:, 1, 1], cov[:, 1, 2],
+                                            cov[:, 2, 2]], 1).astype(np.float32)).to(dev),
+             dc=torch.from_numpy(np.ascontiguousarray(G["dc"], np.float32)).to(dev),
+             sh=torch.from_numpy(_sh(G)).to(dev),
+             op=torch.from_numpy(np.ascontiguousarray(G["op"], np.float32)).to(dev),
+             size=torch.from_numpy(sizes(G).astype(np.float32)).to(dev))
+    _GPU[key] = (weakref.ref(G["xyz"]), T)
+    return T
+
+
+def _empty_cache(dev):
+    import torch
+    kind = dev.type if hasattr(dev, "type") else str(dev)
+    try:
+        if kind == "cuda" and torch.cuda.is_available():
+            if torch.cuda.memory_reserved(dev) - torch.cuda.memory_allocated(dev) > 2e9:
+                torch.cuda.empty_cache()
+        elif kind == "xpu" and hasattr(torch, "xpu") and torch.xpu.is_available():
+            reserved = torch.xpu.memory_reserved(dev) if hasattr(torch.xpu, "memory_reserved") else 0
+            allocated = torch.xpu.memory_allocated(dev) if hasattr(torch.xpu, "memory_allocated") else 0
+            if reserved - allocated > 2e9:
+                torch.xpu.empty_cache()
+        elif kind == "mps" and hasattr(torch, "mps"):
+            if torch.mps.driver_allocated_memory() - torch.mps.current_allocated_memory() > 2e9:
+                torch.mps.empty_cache()
+    except Exception:
+        pass
+
+
+def _blend_torch(P, bx, ids, start, H, W, dev):
+    """Front-to-back blend, one row of 16-pixel tiles at a time, so memory stays bounded."""
+    import torch
+    TX = (W + TILE - 1) // TILE
+    TY = (H + TILE - 1) // TILE
+    img = torch.zeros((H, W, 3), device=dev, dtype=torch.float32)
+    dep = torch.zeros((H, W), device=dev, dtype=torch.float32)
+    acc = torch.zeros((H, W), device=dev, dtype=torch.float32)
+    n_ids = ids.numel()
+    if n_ids == 0:
+        return img, dep, acc
+    for ty in range(TY):
+        y0 = ty * TILE
+        y1 = min(y0 + TILE, H)
+        h = y1 - y0
+        t0 = ty * TX
+        counts = start[t0 + 1:t0 + TX + 1] - start[t0:t0 + TX]
+        maxk = int(counts.max().item()) if counts.numel() else 0
+        if maxk <= 0:
+            continue
+        T = torch.ones((h, W), device=dev, dtype=torch.float32)
+        im = torch.zeros((h, W, 3), device=dev, dtype=torch.float32)
+        dp = torch.zeros((h, W), device=dev, dtype=torch.float32)
+        ac = torch.zeros((h, W), device=dev, dtype=torch.float32)
+        ys = torch.arange(y0, y1, device=dev)
+        xs = torch.arange(W, device=dev)
+        col = (xs // TILE).clamp(max=TX - 1)
+        py = ys.to(torch.float32)[:, None] + 0.5
+        px = xs.to(torch.float32)[None, :] + 0.5
+        for k in range(maxk):
+            live_x = counts[col] > k
+            if not bool(live_x.any()):
+                continue
+            sid = ids[(start[t0 + col] + k).clamp(0, n_ids - 1)]
+            p = P[sid]
+            bb = bx[sid]
+            dx = px - p[None, :, 0]
+            dy = py - p[None, :, 1]
+            al = p[None, :, 5] * torch.exp(-0.5 * (
+                p[None, :, 2] * dx * dx + 2 * p[None, :, 3] * dx * dy + p[None, :, 4] * dy * dy))
+            inb = ((xs[None, :] >= bb[None, :, 0]) & (xs[None, :] < bb[None, :, 1])
+                   & (ys[:, None] >= bb[None, :, 2]) & (ys[:, None] < bb[None, :, 3]))
+            use = live_x[None, :] & inb & (T >= 1e-3) & (al >= (1.0 / 255.0))
+            al = torch.where(use, al.clamp(max=0.99), torch.zeros_like(al))
+            contrib = T * al
+            im = im + contrib[..., None] * p[None, :, 6:9]
+            dp = dp + contrib * p[None, :, 9]
+            ac = ac + contrib
+            T = T * (1.0 - al)
+            if float(T.max()) < 1e-3:
+                break
+        img[y0:y1] = im
+        dep[y0:y1] = dp
+        acc[y0:y1] = ac
+    return img, dep, acc
+
+
+def _render_torch(G, R, t, f, cx, cy, H, W, k, max_rad, near, max_px, device):
+    """Same projection as the Apple GPU path, blended with plain PyTorch on ``device`` (cuda, xpu, or cpu)."""
+    import torch
+    dev = torch.device(device)
+    D = _splat_tensors(G, dev)
+    R_ = torch.from_numpy(np.asarray(R, np.float32)).to(dev)
+    t_ = torch.from_numpy(np.asarray(t, np.float32)).to(dev)
+    with torch.no_grad():
+        pc = D["xyz"] @ R_.T + t_
+        px, py, z = pc.unbind(1)
+        zs = z.clamp_min(0.05)
+        xn, yn = px / zs, py / zs
+        dist = 1.0 + k * (xn * xn + yn * yn)
+        u, v = f * xn * dist + cx, f * yn * dist + cy
+        j00, j02, j12 = f / zs, -f * px / (zs * zs), -f * py / (zs * zs)
+        A = j00[:, None] * R_[0] + j02[:, None] * R_[2]
+        B = j00[:, None] * R_[1] + j12[:, None] * R_[2]
+        s = D["cov"]
+
+        def sig(w):
+            return torch.stack([s[:, 0] * w[:, 0] + s[:, 1] * w[:, 1] + s[:, 2] * w[:, 2],
+                                s[:, 1] * w[:, 0] + s[:, 3] * w[:, 1] + s[:, 4] * w[:, 2],
+                                s[:, 2] * w[:, 0] + s[:, 4] * w[:, 1] + s[:, 5] * w[:, 2]], 1)
+        SA, SB = sig(A), sig(B)
+        a = (A * SA).sum(1) + 0.3
+        b = (A * SB).sum(1)
+        c = (B * SB).sum(1) + 0.3
+        det = a * c - b * b
+        mid = 0.5 * (a + c)
+        rad = 3.0 * torch.sqrt((mid + torch.sqrt((mid * mid - det).clamp_min(0))).clamp_min(0))
+        rr = rad.clamp_max(max_rad)
+        x0 = torch.floor(u - rr).clamp_min(0)
+        x1 = torch.ceil(u + rr).clamp_max(W)
+        y0 = torch.floor(v - rr).clamp_min(0)
+        y1 = torch.ceil(v + rr).clamp_max(H)
+        ok = (z > 0.05) & (det > 1e-8) & torch.isfinite(det) & torch.isfinite(rad) & (rr >= 0.4)
+        ok &= (x1 > 0) & (y1 > 0) & (x0 < W) & (y0 < H) & (x1 > x0) & (y1 > y0)
+        if near is not None:
+            ok &= (z > near) & (f * D["size"] / z.clamp_min(1e-6) < max_px)
+        idx = torch.nonzero(ok).squeeze(1)
+        idx = idx[torch.argsort(z[idx], stable=True)]
+        m = idx.numel()
+        TX, TY = (W + TILE - 1) // TILE, (H + TILE - 1) // TILE
+        if m:
+            bx = torch.stack([x0[idx], x1[idx], y0[idx], y1[idx]], 1).to(torch.int32)
+            dd = D["xyz"][idx] - (-R_.T @ t_)
+            dd = dd / dd.norm(dim=1, keepdim=True).clamp_min(1e-6)
+            col = (_sh_color(D["dc"][idx], D["sh"][idx], dd[:, 0:1], dd[:, 1:2], dd[:, 2:3]) + 0.5).clamp(0, 1)
+            ai, bi, ci, di = a[idx], b[idx], c[idx], det[idx]
+            P = torch.cat([u[idx, None], v[idx, None], (ci / di)[:, None], (-bi / di)[:, None], (ai / di)[:, None],
+                           D["op"][idx, None], col, z[idx, None]], 1).contiguous()
+            tx0, tx1 = bx[:, 0] // TILE, (bx[:, 1] - 1) // TILE
+            ty0, ty1 = bx[:, 2] // TILE, (bx[:, 3] - 1) // TILE
+            wt = tx1 - tx0 + 1
+            cnt = (wt * (ty1 - ty0 + 1)).to(torch.int64)
+            rank = torch.repeat_interleave(torch.arange(m, device=dev, dtype=torch.int32), cnt)
+            first = (torch.cumsum(cnt, 0) - cnt).to(torch.int32)
+            local = torch.arange(rank.numel(), device=dev, dtype=torch.int32) - first[rank]
+            tile = (ty0[rank] + local // wt[rank]) * TX + tx0[rank] + local % wt[rank]
+            tile, perm = torch.sort(tile, stable=True)
+            ids = rank[perm].contiguous()
+            start = torch.searchsorted(tile, torch.arange(TX * TY + 1, device=dev, dtype=tile.dtype)).to(torch.int32)
+            img, dep, acc = _blend_torch(P, bx.contiguous(), ids, start, H, W, dev)
+        else:
+            img = torch.zeros((H, W, 3), device=dev, dtype=torch.float32)
+            dep = torch.zeros((H, W), device=dev, dtype=torch.float32)
+            acc = torch.zeros((H, W), device=dev, dtype=torch.float32)
+        img = img.cpu().numpy()
+        dep = dep.cpu().numpy()
+        acc = acc.cpu().numpy()
+    _empty_cache(dev)
     depth = np.where(acc > 1e-3, dep / np.maximum(acc, 1e-6), 0)
     return np.clip(img, 0, 1), depth.astype(np.float32), acc

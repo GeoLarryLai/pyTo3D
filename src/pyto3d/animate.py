@@ -11,7 +11,7 @@
 * ``combined`` (the default in the app): the build-up, a flight to the first camera, the whole camera track,
   a flight out, then one orbit, in one video.
 
-Both draw with ``pyto3d.splat.render`` (the Apple GPU when there is one, else all CPU cores), so they run
+Both draw with ``pyto3d.splat.render`` (the graphics card when PyTorch supports it, else all CPU cores), so they run
 anywhere. Frames go straight to a compressed H.264 MP4 (yuv420p, faststart; 720p by default) as they are drawn,
 and a small GIF is made from it.
 """

@@ -347,7 +347,7 @@ class Project:
         ``formats``: 'glb', 'obj', 'ply' (mesh), 'points' (point cloud PLY: float xyz + rgb, opens in Blender),
         'splat' (SPZ when ``compress``, else PLY), 'splat_ply' (always the standard 3D Gaussian splat PLY, for
         Blender with a splat add-on) and 'spz' (always SPZ).
-        ``compress=True`` (default) writes a Draco-compressed GLB when DracoPy is installed,
+        ``compress=True`` (default) writes a Draco-compressed GLB,
         and a 'splat' as SPZ (a compact gzip-packed format). Turn it off for a plain GLB and a raw PLY splat.
         """
         import trimesh
