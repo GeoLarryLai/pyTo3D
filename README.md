@@ -101,9 +101,9 @@ pyto3d-app                 # opens the app in your browser
 pyto3d-app my_projects     # keep projects in another folder
 ```
 
-<p align="center"><em>The whole app demo (about 3 minutes): a phone video and a 360 video to Gaussian splats, a panorama and a painting photo to 3D, then cleaning and a printable mesh.</em></p>
+[![The whole app demo](docs/videos/pyTo3D_demo.webp)](docs/videos/pyTo3D_demo.mp4)
 
-<p align="center"><video src="https://github.com/user-attachments/assets/ce9bc3dc-0da7-4388-9ade-a5ee4ddd9554" controls muted width="100%"></video></p>
+*Sped-up preview. Click it to [watch the 720p video](docs/videos/pyTo3D_demo.mp4) (about 3 minutes): a phone video and a 360 video to Gaussian splats, a panorama and a painting photo to 3D, then cleaning and a printable mesh.*
 
 Drop a file on the start page, or pick **Photo types**, **Video types** or **Open model**. The left rail shows the steps; finished steps get a check mark and you can go back to any of them.
 
@@ -112,8 +112,6 @@ Drop a file on the start page, or pick **Photo types**, **Video types** or **Ope
 3. **Build 3D.** One button, with a rough estimate of time, memory and disk. *More options* holds the depth model, detail settings and, for videos, the camera solver, the feature matching and the splat training settings. An interrupted run continues from the last finished step.
 4. **View & scale.** Orbit or walk (WASD) through the model, with a size box. **Enter VR** appears when the browser supports it. Check or set the real size here: type one size, or click the two ends of something you know and type its length. Each known object gets its own colour, as a line with two dots on the model and as a row in the side panel. With two or more, the size is their average, and the panel says how far apart they are.
 5. **Model tools.** View, repair, convert to a mesh, and export, including the printable mesh and, for videos, the animations.
-
-<p align="center"><img src="image/app_calibration.gif" alt="Setting the real size with two known objects" width="620"></p>
 
 The Models page lists every downloadable model with its size and license, can download or delete each one, and can switch to offline mode.
 
