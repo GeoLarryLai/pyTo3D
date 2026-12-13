@@ -811,6 +811,12 @@ function drawRefs() {
 // ---------- start ----------
 (async () => {
   S.info = await api('/api/info');
+  if (S.info.colmap === false) {       // pycolmap has no pip build for this computer: video types stay greyed out
+    $('cardVideo').disabled = true;
+    $('cardVideo').title = 'Video types need pycolmap on this computer';
+    document.querySelector('.cards').insertAdjacentHTML('afterend',
+      '<p class="note" id="colmapNote">Video types are greyed out because they need <b>pycolmap</b>, which pip cannot install on this computer. Install it with <code>conda install -c conda-forge pycolmap</code>, then restart pyTo3D.</p>');
+  }
   render();
 })();
 window.pyto3d = S;      // handy for checks in the browser console

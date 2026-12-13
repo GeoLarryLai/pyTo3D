@@ -17,6 +17,8 @@ pyto3d-app
 
 On a computer with a graphics card, install the matching PyTorch build from https://pytorch.org.
 
+On Intel Macs and Linux ARM (aarch64), phone video and 360 video need one more line, because pip has no pycolmap build there: `conda install -c conda-forge pycolmap`. Splat training has no official Brush build on those two systems.
+
 Early-stage research software: many parts are experimental, and sizes from the model are estimates.
 
 Source, examples and documentation: https://github.com/GeoLarryLai/pyTo3D

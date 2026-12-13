@@ -18,11 +18,12 @@ classifiers = [
     "Development Status :: 2 - Pre-Alpha",
 ]
 dependencies = [
-    "numpy", "pillow", "opencv-python", "scipy", "psutil", "matplotlib",
+    "numpy", "numpy<2; sys_platform == 'darwin' and platform_machine == 'x86_64' and python_version < '3.13'",   # torch 2.2 (the last for Intel Macs) needs numpy 1
+    "pillow", "opencv-python", "scipy", "psutil", "matplotlib",
     "torch>=2.2", "torchvision", "huggingface_hub", "safetensors", "einops", "addict", "omegaconf",
-    "pymeshlab", "trimesh", "scikit-image", "pycolmap>=4.2",
+    "pymeshlab", "trimesh", "scikit-image", "pycolmap>=4.2; platform_machine != 'aarch64' and (sys_platform != 'darwin' or platform_machine != 'x86_64')",   # video types; no pip build for Intel Mac or Linux aarch64: conda install -c conda-forge pycolmap
     "fastapi", "uvicorn", "python-multipart",
-    "pillow-heif", "DracoPy",
+    "pillow-heif", "DracoPy", "lxml",   # lxml: trimesh needs it to write 3MF print files
 ]
 # Faster CPU splat drawing (numba) is an optional one-line install; see the README.
 

@@ -86,6 +86,8 @@ class Project:
         if resume and self._resume("preview"):
             return self.files.get("preview")
         k, o, out = self.kind, self.options, self.folder
+        if k in ("video", "video360"):
+            inputs.require_colmap()
         if k in ("photo", "panorama", "pano360"):
             cache = self._cache("depth")
             if cache.exists():
@@ -263,7 +265,6 @@ class Project:
         points appear, then the splat; for a photo or panorama the depth points appear near to far, then fill in).
         ``res`` is 360p, 480p, 720p (default), 1080p or 4k.
         Returns the MP4 path; the GIF sits beside it."""
-        import pycolmap
         from . import animate, splat
         if kind not in ANIMATIONS:
             raise ValueError("kind is 'combined', 'showcase' or 'buildup'")
@@ -282,6 +283,7 @@ class Project:
                 return r["mp4"]
             raise ValueError("This video needs a splat: build a video or 360 video with splat training on."
                              if kind != "buildup" else "Build the model first.")
+        import pycolmap
         rec = pycolmap.Reconstruction(str(Path(self.files["brush_dataset"]) / "sparse" / "0"))
         with self.timer.stage(f"animation ({kind})"):
             if kind == "showcase":

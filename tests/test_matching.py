@@ -19,6 +19,7 @@ def test_unknown_setting_lists_the_choices():
 
 
 def test_your_own_matcher_is_used(tmp_path):
+    pytest.importorskip("pycolmap")
     seen = []
     matching.register("mine", lambda db, images, prof: seen.append((db, images)))
     matching.run(tmp_path / "db.db", tmp_path, prof=None, setting="mine")

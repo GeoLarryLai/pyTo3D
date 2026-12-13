@@ -27,6 +27,22 @@ KINDS = {
 }
 
 
+COLMAP_INSTALL = "conda install -c conda-forge pycolmap"
+
+
+def colmap_ok() -> bool:
+    """True when pycolmap (camera positions for phone and 360 videos) is installed. pip has no build of it for
+    Intel Macs or Linux aarch64; conda-forge has one for every system."""
+    import importlib.util
+    return importlib.util.find_spec("pycolmap") is not None
+
+
+def require_colmap():
+    if not colmap_ok():
+        raise RuntimeError("Phone video and 360 video need pycolmap, which pip cannot install on this computer. "
+                           f"Install it with: {COLMAP_INSTALL}")
+
+
 def _xmp_projection(path: Path) -> str | None:
     """GPano ProjectionType from the XMP block, read from the first 256 kB of the file."""
     try:

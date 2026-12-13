@@ -5,7 +5,7 @@ from pyto3d import video360 as v
 
 
 def test_rig_matches_colmap_panorama_rig():
-    from pycolmap import panorama
+    pytest = __import__('pytest'); pytest.importorskip('pycolmap'); from pycolmap import panorama
     theirs = panorama.get_virtual_rotations(4, (-35.0, 0.0, 35.0))
     for a, b in zip(theirs, v.rig_rotations()):
         assert np.allclose(np.asarray(a), b)

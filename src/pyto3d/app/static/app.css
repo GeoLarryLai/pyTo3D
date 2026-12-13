@@ -23,6 +23,7 @@ body{margin:0;height:100vh;display:grid;grid-template-areas:"top top top" "rail 
 .cards{display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
 .bigcard{width:250px;padding:18px 16px 16px;border:1px solid var(--line);border-radius:14px;background:#fff;display:flex;flex-direction:column;align-items:center;gap:6px;
  box-shadow:0 2px 10px rgba(0,0,0,.04);cursor:pointer} .bigcard:hover{border-color:var(--accent);box-shadow:0 4px 18px rgba(31,107,125,.15)}
+.bigcard:disabled,.bigcard:disabled:hover{border-color:var(--line);box-shadow:0 2px 10px rgba(0,0,0,.04)}
 .bigcard svg{width:120px;height:75px;fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linejoin:round} .bigcard b{font-size:17px} .bigcard span{color:var(--mute)}
 .drop{width:min(540px,92%);border:2px dashed #c9c9c4;border-radius:14px;padding:26px 16px;text-align:center;display:flex;flex-direction:column;gap:4px;cursor:pointer;background:#fbfbfa}
 .drop .big{font-size:16px;font-weight:600} .drop .or{color:var(--mute)} .drop.over,body.dragging .drop{border-color:var(--accent);background:#eef5f7}

@@ -1,7 +1,7 @@
 import numpy as np
 from pathlib import Path
 import pytest
-import pycolmap
+pycolmap = pytest.importorskip('pycolmap')
 from pyto3d import animate, splat
 from test_splat import write_ply
 

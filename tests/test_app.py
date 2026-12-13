@@ -120,3 +120,11 @@ def test_files_of_a_project_folder_opened_from_elsewhere_are_served(tmp_path):
     j = c.post("/api/open_path", json={"path": str(folder)}).json()
     assert "files" in j, j
     assert c.get(j["files"]["points"]).status_code == 200
+
+
+def test_info_tells_the_page_whether_video_types_can_run(client, monkeypatch):
+    assert isinstance(client.get("/api/info").json()["colmap"], bool)
+    monkeypatch.setattr("pyto3d.inputs.colmap_ok", lambda: False)
+    assert client.get("/api/info").json()["colmap"] is False
+    js = client.get("/static/app.js").text
+    assert "S.info.colmap === false" in js and "conda install -c conda-forge pycolmap" in js

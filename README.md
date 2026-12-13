@@ -26,7 +26,15 @@ cd pyTo3D
 pip install -e .
 ```
 
-Requires Python 3.10 or newer. iPhone HEIC photos (and their depth maps) and Draco-compressed GLB mesh exports are included.
+Requires Python 3.10 or newer (tested up to 3.14). iPhone HEIC photos (and their depth maps) and Draco-compressed GLB mesh exports are included.
+
+On Intel Macs and on Linux ARM (aarch64) computers, pip has no build of pycolmap, so the phone video and 360 video types are greyed out in the app until you add it with one line:
+
+```bash
+conda install -c conda-forge pycolmap
+```
+
+Photos, panoramas and 360 photos work with the plain pip install on every system. Brush (Gaussian splat training) has no official build for Intel Macs or Linux ARM, so splat training is not available there. Intel Macs with pip also need Python 3.10 to 3.12, because PyTorch has no newer Intel Mac builds on pip; use conda-forge for Python 3.13 or newer.
 
 pyTo3D uses the computer's graphics card for the AI depth models, people masks, feature matching and animation frame drawing when the installed PyTorch supports that card. Pick the matching PyTorch build at https://pytorch.org. Brush training already runs on most graphics cards. Frame drawing on non-Mac graphics cards hasn't been timed on real hardware yet.
 

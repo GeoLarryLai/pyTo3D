@@ -122,7 +122,7 @@ def create_app(projects_dir: str = "pyto3d_projects", allowed_hosts=LOCAL_HOSTS)
                     matching360=video360.names(), view_layouts=video360.layouts(), video_res=list(animate.RESOLUTIONS),
                     models=catalog.status(), cache=catalog.cache_usage(), recommend=rec,
                     offline=models.offline(), models_dir=_short(models.models_dir()),
-                    draco=True, heic=True, numba=_numba_ok(), render=raster.default_device())
+                    draco=True, heic=True, colmap=inputs.colmap_ok(), numba=_numba_ok(), render=raster.default_device())
 
     @app.post("/api/open")
     async def open_file(file: UploadFile = File(...)):

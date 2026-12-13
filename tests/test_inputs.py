@@ -31,3 +31,10 @@ def test_photo_focal_length_falls_back_to_phone_default(make_image):
     assert max(im.size) <= 700 and im.width % 14 == 0
     assert info["focal_source"].startswith("assumed")
     assert info["focal_px"] == pytest.approx(26 / 36 * max(im.size))
+
+
+def test_video_types_report_a_missing_pycolmap_with_the_conda_line(monkeypatch):
+    monkeypatch.setattr("importlib.util.find_spec", lambda name: None)
+    assert inputs.colmap_ok() is False
+    with pytest.raises(RuntimeError, match="conda install -c conda-forge pycolmap"):
+        inputs.require_colmap()
